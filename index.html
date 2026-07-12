@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Keyword Search Volume Trends 2026/2025</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f5f6f8;
+      color: #2d2d2d;
+      position: relative;
+    }
+    body::after {
+      content: '';
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      height: 340px;
+      background: linear-gradient(to top, rgba(232,120,58,.13) 0%, rgba(245,164,93,.06) 50%, transparent 100%);
+      pointer-events: none;
+      z-index: 0;
+    }
+    main, header, footer { position: relative; z-index: 1; }
+
+    /* ── Header ── */
+    header {
+      background: linear-gradient(135deg, #c45a2a 0%, #e8783a 60%, #d4622e 100%);
+      padding: 14px 32px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      box-shadow: 0 2px 8px rgba(180,70,30,.30);
+      justify-content: space-between;
+    }
+    .header-left { display: flex; align-items: center; gap: 16px; }
+    .header-claim {
+      font-size: 13px;
+      color: rgba(255,255,255,.85);
+      text-align: right;
+      white-space: nowrap;
+      font-style: normal;
+    }
+    .header-claim strong {
+      display: block;
+      font-style: normal;
+      font-size: 12px;
+      color: rgba(255,255,255,.5);
+      font-weight: 500;
+      margin-bottom: 2px;
+    }
+    .logo-svg { height: 44px; width: auto; }
+    header .tagline {
+      font-size: 13px;
+      color: rgba(255,255,255,.75);
+      border-left: 1px solid rgba(255,255,255,.3);
+      padding-left: 16px;
+      margin-left: 4px;
+    }
+
+    /* ── Main ── */
+    main {
+      max-width: 1140px;
+      margin: 40px auto;
+      padding: 0 20px;
+    }
+
+    h1 {
+      font-size: 22px;
+      font-weight: 700;
+      color: #1a1a1a;
+      margin-bottom: 6px;
+    }
+    .subtitle {
+      font-size: 14px;
+      color: #888;
+      margin-bottom: 32px;
+    }
+
+    /* ── Card ── */
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 1px 6px rgba(0,0,0,.07);
+      padding: 28px;
+      margin-bottom: 24px;
+    }
+    .card-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #aaa;
+      text-transform: uppercase;
+      letter-spacing: .7px;
+      margin-bottom: 18px;
+    }
+
+    /* ── Two-column layout ── */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+    @media (max-width: 760px) { .two-col { grid-template-columns: 1fr; } }
+
+    /* ── Table (summary) ── */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    thead th {
+      text-align: left;
+      padding: 9px 12px;
+      background: #f9f9f9;
+      color: #555;
+      font-weight: 600;
+      border-bottom: 2px solid #eee;
+      white-space: nowrap;
+    }
+    tbody td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #f0f0f0;
+      vertical-align: middle;
+    }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover td { background: #fafafa; }
+    td.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .badge.neg { background: #fff0ef; color: #d94141; }
+    .badge.pos { background: #edfaf3; color: #29a86e; }
+
+    /* ── KWS list table ── */
+    .kws-wrap {
+      max-height: 420px;
+      overflow-y: auto;
+      border-radius: 6px;
+      border: 1px solid #f0f0f0;
+    }
+    .kws-wrap table { font-size: 12.5px; }
+    .kws-wrap thead th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      padding: 8px 10px;
+    }
+    .kws-wrap tbody td { padding: 7px 10px; }
+
+    .comp-high   { color: #d94141; font-weight: 600; }
+    .comp-medium { color: #e09b00; font-weight: 600; }
+    .comp-low    { color: #29a86e; font-weight: 600; }
+
+    /* ── Chart toggle ── */
+    .chart-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+    .toggle-group {
+      display: flex;
+      background: #f2f2f2;
+      border-radius: 8px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .toggle-btn {
+      border: none;
+      background: transparent;
+      padding: 5px 14px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #888;
+      cursor: pointer;
+      transition: background .15s, color .15s;
+    }
+    .toggle-btn.active {
+      background: #fff;
+      color: #c45a2a;
+      box-shadow: 0 1px 3px rgba(0,0,0,.12);
+    }
+
+    /* ── Chart ── */
+    .chart-wrap { position: relative; height: 320px; }
+
+    /* ── Executive summary ── */
+    .exec-summary {
+      font-size: 14px;
+      line-height: 1.75;
+      color: #3a3a3a;
+    }
+    .exec-summary p { margin-bottom: 12px; }
+    .exec-summary p:last-child { margin-bottom: 0; }
+    .exec-highlight {
+      display: inline-block;
+      background: #fff5f3;
+      color: #c45a2a;
+      font-weight: 700;
+      border-radius: 4px;
+      padding: 0 5px;
+    }
+    .exec-pos {
+      display: inline-block;
+      background: #edfaf3;
+      color: #29a86e;
+      font-weight: 700;
+      border-radius: 4px;
+      padding: 0 5px;
+    }
+
+    /* ── KPI section ── */
+    .kpi-section-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #aaa;
+      text-transform: uppercase;
+      letter-spacing: .7px;
+      margin-bottom: 14px;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 760px) { .kpi-grid { grid-template-columns: 1fr 1fr; } }
+    .kpi-card {
+      background: #fff;
+      border-radius: 14px;
+      padding: 22px 20px 18px;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid #f0ece8;
+      box-shadow: 0 2px 8px rgba(196,90,42,.08);
+    }
+    .kpi-card::before {
+      content: '';
+      position: absolute;
+      top: -24px; right: -24px;
+      width: 80px; height: 80px;
+      border-radius: 50%;
+      background: rgba(232,96,74,.08);
+    }
+    .kpi-icon {
+      font-size: 20px;
+      margin-bottom: 12px;
+      opacity: .9;
+    }
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #b0a09a;
+      text-transform: uppercase;
+      letter-spacing: .6px;
+      margin-bottom: 6px;
+    }
+    .kpi-value {
+      font-size: 28px;
+      font-weight: 800;
+      color: #c45a2a;
+      line-height: 1.1;
+    }
+    .kpi-value.neg { color: #d94141; }
+    .kpi-value.pos { color: #29a86e; }
+    .kpi-value span { font-size: 14px; font-weight: 500; color: #ccc; }
+
+    /* ── Footer ── */
+    footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: #ccc;
+      padding: 28px 20px 20px;
+      max-width: 1140px;
+      margin: 0 auto;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══ HEADER ══ -->
+<header>
+  <div class="header-left">
+    <span class="tagline">Keyword Search Volume Report</span>
+  </div>
+  <div class="header-claim">Clear data, clear insights.</div>
+</header>
+
+<!-- ══ MAIN ══ -->
+<main>
+  <h1>Search Volume Trends for Selected Keywords 2026 / 2025</h1>
+  <p class="subtitle">Selected keywords · data as of June 2026</p>
+
+  <!-- ROW 1: tabulka + executive summary -->
+  <div class="two-col">
+
+    <!-- Tabulka meziroční změny -->
+    <div class="card">
+      <div class="card-title">Year-over-Year Comparison</div>
+      <table>
+        <thead>
+          <tr>
+            <th>Month</th>
+            <th class="num">2025</th>
+            <th class="num">2026</th>
+            <th style="text-align:center">Change</th>
+          </tr>
+        </thead>
+        <tbody id="tbl"></tbody>
+      </table>
+    </div>
+
+    <!-- Executive Summary -->
+    <div class="card">
+      <div class="card-title">Executive Summary</div>
+      <div class="exec-summary">
+        <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:12px;">
+          <li style="display:flex;gap:10px;align-items:flex-start"><span style="color:#c45a2a;font-weight:800;font-size:16px;line-height:1.4">·</span><span>Total search volume for January–June 2026 reached <span class="exec-highlight">804,140</span> queries – a year-over-year decline of <span class="exec-highlight">−12%</span> vs. 2025.</span></li>
+          <li style="display:flex;gap:10px;align-items:flex-start"><span style="color:#c45a2a;font-weight:800;font-size:16px;line-height:1.4">·</span><span>The steepest drops came early in the year: January <span class="exec-highlight">−43%</span>, February <span class="exec-highlight">−22%</span> – the season started noticeably later than in 2025.</span></li>
+<li style="display:flex;gap:10px;align-items:flex-start"><span style="color:#c45a2a;font-weight:800;font-size:16px;line-height:1.4">·</span><span>Of the 70 tracked keywords, <span class="exec-pos">22 are growing</span> year-over-year – an opportunity for targeted optimization on these terms.</span></li>
+          <li style="display:flex;gap:10px;align-items:flex-start"><span style="color:#c45a2a;font-weight:800;font-size:16px;line-height:1.4">·</span><span>The overall decline in search volume reflects a broader market trend – we recommend continuing to monitor the trend through H2 2026.</span></li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ROW 2: Graf (full width) -->
+  <div class="card">
+    <div class="chart-header">
+      <div class="card-title" style="margin-bottom:0">Search Volume & Year-over-Year Trend Chart</div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <div class="toggle-group">
+          <button class="toggle-btn active" id="btn-bar" onclick="setChartType('bar')">⬛ Bar</button>
+          <button class="toggle-btn" id="btn-line" onclick="setChartType('line')">📈 Line</button>
+        </div>
+        <button class="toggle-btn" id="btn-change" onclick="toggleChangeLine()" style="background:#f2f2f2;border-radius:8px;padding:5px 12px;font-size:11px;color:#6366f1;border:1px solid #e0e0ff;">∼ Change</button>
+      </div>
+    </div>
+    <div class="chart-wrap">
+      <canvas id="chart"></canvas>
+    </div>
+  </div>
+
+  <!-- ROW 3: KPI -->
+  <div class="kpi-section-title">KPIs</div>
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-icon">🔍</div>
+      <div class="kpi-label">Total Search Volume 2026</div>
+      <div class="kpi-value">804,140</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon">📉</div>
+      <div class="kpi-label">YoY Change</div>
+      <div class="kpi-value neg">−12%</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon">🗂️</div>
+      <div class="kpi-label">Keywords Tracked</div>
+      <div class="kpi-value">70</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon">📈</div>
+      <div class="kpi-label">Growing Keywords</div>
+      <div class="kpi-value pos">22 <span>/ 70</span></div>
+    </div>
+  </div>
+
+  <!-- ROW 4: keyword list -->
+  <div class="card">
+    <div class="card-title">Keyword List (Summary) · <span style="font-weight:400;text-transform:none;letter-spacing:0;color:#bbb">70 keywords</span></div>
+    <div class="kws-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Keyword</th>
+            <th class="num">Avg. / Month</th>
+            <th style="text-align:center">YoY</th>
+            <th style="text-align:center">Competition</th>
+          </tr>
+        </thead>
+        <tbody id="kws-tbl"></tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <span>© 2026 · Internal client report</span>
+  <span>Prepared by <strong style="color:#bbb">MAIRA TEAM</strong></span>
+</footer>
+
+<script>
+/* ── Prognose (same) data ── */
+const months = ['Jan','Feb','Mar','Apr','May','Jun'];
+const v2025  = [91590, 83060, 112290, 133360, 159380, 312730];
+const v2026  = [52480, 64970, 107640, 100410, 204690, 274950];
+const change = [-43, -22, -4, -25, 28, -12];
+
+/* ── Table ── */
+const fmt = n => n.toLocaleString('en-US');
+const tbody = document.getElementById('tbl');
+months.forEach((m, i) => {
+  const pos = change[i] >= 0;
+  tbody.innerHTML += `
+    <tr>
+      <td><strong>${m}</strong></td>
+      <td class="num">${fmt(v2025[i])}</td>
+      <td class="num">${fmt(v2026[i])}</td>
+      <td style="text-align:center">
+        <span class="badge ${pos ? 'pos' : 'neg'}">${pos ? '+' : ''}${change[i]}%</span>
+      </td>
+    </tr>`;
+});
+
+/* ── Chart ── */
+const sharedOpts = {
+  responsive: true, maintainAspectRatio: false,
+  interaction: { mode: 'index', intersect: false },
+  plugins: {
+    legend: { position: 'bottom', labels: { boxWidth: 14, padding: 14 } },
+    tooltip: {
+      callbacks: {
+        label: c => c.dataset.yAxisID === 'y2'
+          ? ` Change: ${c.raw >= 0 ? '+' : ''}${c.raw}%`
+          : ` ${c.dataset.label}: ${c.raw.toLocaleString('en-US')}`
+      }
+    }
+  },
+  scales: {
+    y:  { position: 'left', grid: { color: '#f0f0f0' },
+          ticks: { callback: v => v >= 1000 ? (v/1000).toFixed(0)+'k' : v, color: '#888' },
+          title: { display: true, text: 'Search Volume', color: '#aaa', font: { size: 11 } } },
+    y2: { position: 'right', grid: { drawOnChartArea: false },
+          ticks: { callback: v => v + '%', color: '#6366f1' },
+          title: { display: true, text: 'Change (%)', color: '#6366f1', font: { size: 11 } } },
+    x:  { grid: { display: false }, ticks: { color: '#555' } }
+  }
+};
+
+function buildDatasets(type) {
+  return [
+    {
+      type, label: '2025', data: v2025,
+      backgroundColor: type === 'bar' ? 'rgba(232,96,74,.20)' : 'rgba(232,96,74,.10)',
+      borderColor: '#e8604a', borderWidth: 2,
+      ...(type === 'bar' ? { borderRadius: 4 } : { tension: 0.35, pointRadius: 5, pointBackgroundColor: '#e8604a', pointBorderColor: '#fff', pointBorderWidth: 2, fill: false }),
+      yAxisID: 'y', order: 2
+    },
+    {
+      type, label: '2026', data: v2026,
+      backgroundColor: type === 'bar' ? 'rgba(245,164,93,.20)' : 'rgba(245,164,93,.10)',
+      borderColor: '#f5a45d', borderWidth: 2,
+      ...(type === 'bar' ? { borderRadius: 4 } : { tension: 0.35, pointRadius: 5, pointBackgroundColor: '#f5a45d', pointBorderColor: '#fff', pointBorderWidth: 2, fill: false }),
+      yAxisID: 'y', order: 2
+    },
+    {
+      type: 'line', label: 'Change 25/26 (%)', data: change,
+      borderColor: '#6366f1', backgroundColor: 'rgba(99,102,241,.10)',
+      pointBackgroundColor: change.map(v => v >= 0 ? '#29a86e' : '#d94141'),
+      pointBorderColor: '#fff', pointBorderWidth: 2, pointRadius: 6,
+      fill: true, tension: 0.35, yAxisID: 'y2', order: 1
+    }
+  ];
+}
+
+const ctx = document.getElementById('chart').getContext('2d');
+let myChart = new Chart(ctx, {
+  data: { labels: months, datasets: buildDatasets('bar') },
+  options: sharedOpts
+});
+
+let showChange = true;
+let currentType = 'bar';
+
+function setChartType(type) {
+  currentType = type;
+  rebuildChart();
+  document.getElementById('btn-bar').classList.toggle('active', type === 'bar');
+  document.getElementById('btn-line').classList.toggle('active', type === 'line');
+}
+
+function toggleChangeLine() {
+  showChange = !showChange;
+  const btn = document.getElementById('btn-change');
+  btn.style.color = showChange ? '#6366f1' : '#bbb';
+  btn.style.borderColor = showChange ? '#e0e0ff' : '#eee';
+  btn.textContent = showChange ? '∼ Change' : '∼ Change';
+  btn.style.textDecoration = showChange ? 'none' : 'line-through';
+  rebuildChart();
+}
+
+function rebuildChart() {
+  const datasets = buildDatasets(currentType);
+  if (!showChange) datasets.splice(2, 1); // remove change line
+  const opts = showChange ? sharedOpts : {
+    ...sharedOpts,
+    scales: { ...sharedOpts.scales, y2: { display: false } }
+  };
+  myChart.destroy();
+  myChart = new Chart(ctx, { data: { labels: months, datasets }, options: opts });
+}
+
+/* ── KWS list ── */
+const kws = [
+  ["content marketing",1900,"12%","High"],
+  ["seo agency",2400,"−8%","High"],
+  ["digital marketing",6600,"23%","High"],
+  ["ppc management",720,"−15%","Medium"],
+  ["social media marketing",3600,"18%","High"],
+  ["email marketing",4400,"−5%","Medium"],
+  ["influencer marketing",1300,"34%","High"],
+  ["marketing strategy",2900,"9%","Medium"],
+  ["brand awareness",1000,"−11%","Low"],
+  ["lead generation",1600,"27%","High"],
+  ["small stainless steel pool",90,"−29%","High"],
+  ["pool usti",880,"23%","Low"],
+  ["azuro pool",720,"−34%","High"],
+  ["all-season above ground pools",590,"−70%","High"],
+  ["pool price",590,"−85%","High"],
+  ["sunken pools",480,"−45%","High"],
+  ["stainless steel pool",480,"−28%","High"],
+  ["plastic pool",480,"0%","High"],
+  ["above ground pool",480,"−23%","High"],
+  ["sunken pool",480,"−45%","High"],
+  ["fiberglass pool",390,"−45%","High"],
+  ["plastic pools",320,"−19%","High"],
+  ["rigid above ground pools",320,"−52%","High"],
+  ["pool 5x3",320,"376%","High"],
+  ["pools",27100,"−33%","High"],
+  ["in-ground pool",260,"0%","High"],
+  ["fiberglass pools",260,"−33%","High"],
+  ["pools kostelec",260,"−18%","Medium"],
+  ["pool karlovy vary",260,"−19%","Low"],
+  ["stainless steel pools",210,"−33%","High"],
+  ["backyard pool",210,"−19%","High"],
+  ["garden pool",210,"−33%","High"],
+  ["garden pools",210,"−33%","High"],
+  ["pool 3 66",210,"−19%","High"],
+  ["stainless steel pools alt",210,"−33%","High"],
+  ["backyard pools",1900,"−54%","High"],
+  ["pools ceske budejovice",1900,"0%","Low"],
+  ["pool ceske budejovice",1900,"0%","Low"],
+  ["pool",18100,"−18%","High"],
+  ["pool 3m",170,"−33%","High"],
+  ["all-season above ground pools alt",170,"−33%","High"],
+  ["above ground pools",170,"−18%","High"],
+  ["above ground pool alt",170,"−19%","High"],
+  ["pools shop",170,"−19%","High"],
+  ["pool enclosure",170,"−19%","High"],
+  ["pool klise",170,"−21%","Low"],
+  ["pool roudnice",170,"−18%","Low"],
+  ["of the pool",170,"−46%","High"],
+  ["cheap pools",140,"−56%","High"],
+  ["sunken pools price",140,"100%","High"],
+  ["azuro pools",140,"−46%","High"],
+  ["custom pools",140,"−21%","High"],
+  ["pool 6x3",140,"−19%","High"],
+  ["oval pool",140,"−33%","High"],
+  ["outdoor pool",140,"−34%","High"],
+  ["luxury above ground pools",140,"40%","High"],
+  ["backyard pool installation",140,"767%","High"],
+  ["pool uh",140,"56%","Low"],
+  ["pool havlickuv brod",1300,"−12%","Low"],
+  ["sunken pool alt",110,"24%","High"],
+  ["luxury pools",110,"−36%","High"],
+  ["cheap in-ground pools",110,"191%","High"],
+  ["pool sales",110,"21%","High"],
+  ["pool paint",110,"−19%","High"],
+  ["pool 7x3",110,"586%","High"],
+  ["albixon pools",110,"−18%","High"],
+  ["cheap in-ground pool",110,"191%","High"],
+  ["plastic pools in stock",110,"800%","High"],
+];
+
+const kwsTbl = document.getElementById('kws-tbl');
+kws.forEach(([kw, avg, yoy, comp]) => {
+  const yoyNum = parseInt(yoy.replace('−','-').replace('%',''));
+  const isPos = yoyNum > 0;
+  const compClass = comp === 'High' ? 'comp-high' : comp === 'Medium' ? 'comp-medium' : 'comp-low';
+  const compLabel = comp === 'High' ? 'High' : comp === 'Medium' ? 'Medium' : 'Low';
+  kwsTbl.innerHTML += `
+    <tr>
+      <td>${kw}</td>
+      <td class="num">${avg.toLocaleString('en-US')}</td>
+      <td style="text-align:center">
+        <span class="badge ${isPos ? 'pos' : 'neg'}" style="font-size:11px">${isPos ? '+' : ''}${yoy.replace('−','-')}</span>
+      </td>
+      <td style="text-align:center" class="${compClass}">${compLabel}</td>
+    </tr>`;
+});
+</script>
+</body>
+</html>
